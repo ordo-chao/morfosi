@@ -11,7 +11,7 @@ export const makeStyles = (c) => StyleSheet.create({
   },
   headerTitle: {
     flex: 1, fontFamily: 'monospace', fontSize: 12, letterSpacing: 2,
-    fontWeight: '900', color: c.fg, textAlign: 'center',
+    fontWeight: '900', color: c.fg,
   },
 
   /* Tab strip */

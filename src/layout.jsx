@@ -410,7 +410,7 @@ export default function Layout({ children }) {
             activeTab={activeMenuTab}
             user={{
               name: 'Prince',
-              role: role === 'teacher' ? 'Teacher' : role === 'staff' ? 'Staff' : 'Student',
+              role: 'Teacher',
               term: 'Term 2',
               academicYear: '2025/2026',
               avatar: null,

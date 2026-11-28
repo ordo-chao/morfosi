@@ -109,7 +109,7 @@ function resolveMenu(role, explicitTabs, explicitLinks) {
 
 const DEFAULT_USER = {
   name: 'Prince',
-  role: 'Student',
+  role: 'Teacher',
   term: 'Term 2',
   academicYear: '2025/2026',
   avatar: null,

@@ -189,9 +189,6 @@ export default function TeacherFinances({ navigation }) {
     <Layout>
       <View style={styles.page}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation?.goBack()} hitSlop={8}>
-            <Ionicons name="chevron-back" size={22} color={colors.fg} />
-          </TouchableOpacity>
           <Text style={styles.headerTitle}>MY FINANCES</Text>
           <TouchableOpacity onPress={handleNewInquiry} hitSlop={8}>
             <Feather name="plus" size={20} color={colors.accent} />
