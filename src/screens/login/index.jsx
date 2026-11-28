@@ -10,7 +10,8 @@ import { useTheme } from '../../theme/themeContext.jsx';
 
 // import { Q } from 'nitromelondb';
 import { Keychain } from '../../storage';
-// import { database } from '../../database';
+import { database } from '../../database';
+import { displayLocalNotification  } from '../../notifications';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
@@ -64,14 +65,20 @@ useEffect(() => {
 
 
 
-  const handlePress = () => {
+  const handlePress = async () => {
         posthog.capture('button_pressed', {
             button_name: 'signin'
         })
-        console.log('[PostHog Config]', {
-  hasApiKey: Boolean(Config.POSTHOG_API_KEY),
-  host: Config.POSTHOG_HOST,
-});
+
+        await displayLocalNotification({
+        title: 'Login Successful 🎉',
+        body: `Welcome back, Test!`,
+        channelId: 'general',
+        data: {
+          type: 'login_success',
+          userId: '1',
+        },
+      });
 
         navigation.navigate('Teacher-Dashboard')
     }
