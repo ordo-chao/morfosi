@@ -81,6 +81,8 @@ import TeacherDepartmentSchemes  from './src/screens/teachers/department/schemes
 import TeacherDepartmentPerformance  from './src/screens/teachers/department/performance/index.jsx'
 import TeacherDormRollCall from './src/screens/teachers/dorm/roll-call/index.jsx'
 import TeacherDormInspection from './src/screens/teachers/dorm/inspection/index.jsx'
+import TeacherDormIncident from './src/screens/teachers/dorm/incident/index.jsx'
+
 const Stack = createStackNavigator();
 
 function Navigator() {
@@ -178,9 +180,10 @@ function Navigator() {
           <Stack.Screen name="Teacher-Grades-Report"    component={TeacherGrades}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Department-Teachers"    component={TeacherDepartmentTeachers}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Department-Schemes"    component={TeacherDepartmentSchemes}   options={{ headerShown: false }} />
-                    <Stack.Screen name="Teacher-Department-Performance"    component={TeacherDepartmentPerformance}   options={{ headerShown: false }} />
+          <Stack.Screen name="Teacher-Department-Performance"    component={TeacherDepartmentPerformance}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Dorm-RollCall"    component={TeacherDormRollCall}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Dorm-Inspection"    component={TeacherDormInspection}   options={{ headerShown: false }} />
+          <Stack.Screen name="Teacher-Dorm-Incident"    component={TeacherDormIncident}   options={{ headerShown: false }} />
         </Stack.Navigator>
         </PostHogProvider>
       </NavigationContainer>

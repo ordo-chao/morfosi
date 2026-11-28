@@ -1,23 +1,19 @@
 // src/pages/teachers/profile/responsibilities/index.jsx
 import React, { useMemo, useState } from 'react';
-import {
-  View, Text, ScrollView, TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { makeStyles } from './css.js';
 import { useTheme } from '../../../theme/themeContext.jsx';
-import Layout from '../../../layout.jsx'
+import Layout from '../../../layout.jsx';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
 
 /* -------------------- data -------------------- */
 
-// Every role a teacher might hold. Only the ones flagged `assigned: true`
-// become tabs. In production this comes from the API.
 const ALL_ROLES = [
   {
     id: 'class-teacher',
     assigned: true,
-    icon: 'people',
+    icon: 'users',           // Feather
     title: 'Class Teacher',
     tab: 'CLASS TEACHER',
     subtitle: 'Form 3 East · Class of 32',
@@ -30,15 +26,15 @@ const ALL_ROLES = [
       'Follow up on discipline and punctuality',
     ],
     quickActions: [
-      { key: 'attendance', icon: 'checkbox-outline',          label: 'Mark Attendance', route: 'Teacher-Attendance-Mark', params: { classId: 'BIO-10A' } },
-      { key: 'roster',     icon: 'people-outline',            label: 'View Roster',     route: 'Teacher-Class-Detail',   params: { classId: 'BIO-10A' } },
-      { key: 'report',     icon: 'document-text-outline',     label: 'Class Report',    route: 'Teacher-Grades-Report',  params: { classId: 'BIO-10A' } },
+      { key: 'attendance', icon: 'checkmark-circle-outline',   label: 'Mark Attendance', route: 'Teacher-Attendance-Mark', params: { classId: 'BIO-10A' } },
+      { key: 'roster',     icon: 'people-outline',             label: 'View Roster',     route: 'Teacher-Class-Detail',   params: { classId: 'BIO-10A' } },
+      { key: 'report',     icon: 'document-text-outline',      label: 'Class Report',    route: 'Teacher-Grades-Report',  params: { classId: 'BIO-10A' } },
     ],
   },
   {
     id: 'hod-bio',
     assigned: true,
-    icon: 'briefcase',
+    icon: 'briefcase',       // Feather
     title: 'Head of Department',
     tab: 'HOD · BIOLOGY',
     subtitle: 'Biology Department · 5 teachers',
@@ -52,15 +48,15 @@ const ALL_ROLES = [
       'Prepare departmental performance reports',
     ],
     quickActions: [
-      { key: 'teachers', icon: 'people-outline',    label: 'View Teachers',     route: 'Teacher-Department-Teachers' },
-      { key: 'schemes',  icon: 'document-outline',  label: 'Schemes of Work',   route: 'Teacher-Department-Schemes' },
-      { key: 'analysis', icon: 'bar-chart-outline', label: 'Performance',       route: 'Teacher-Department-Performance' },
+      { key: 'teachers', icon: 'people-outline',      label: 'View Teachers',   route: 'Teacher-Department-Teachers' },
+      { key: 'schemes',  icon: 'document-outline',    label: 'Schemes of Work', route: 'Teacher-Department-Schemes' },
+      { key: 'analysis', icon: 'stats-chart-outline', label: 'Performance',     route: 'Teacher-Department-Performance' },
     ],
   },
   {
     id: 'dorm-master',
     assigned: true,
-    icon: 'bed',
+    icon: 'home',            // Feather
     title: 'Dormitory Master',
     tab: 'DORM MASTER',
     subtitle: 'Kilimanjaro House · 48 boarders',
@@ -74,15 +70,15 @@ const ALL_ROLES = [
       'Report serious welfare concerns',
     ],
     quickActions: [
-      { key: 'rollcall',  icon: 'checkbox-outline',          label: 'Roll Call',   route: 'Teacher-Dorm-RollCall',    params: { dormId: 'kilimanjaro' } },
-      { key: 'inspect',   icon: 'shield-checkmark-outline',  label: 'Inspection',  route: 'Teacher-Dorm-Inspection',  params: { dormId: 'kilimanjaro' } },
-      { key: 'incidents', icon: 'warning-outline',           label: 'Incidents',   route: 'Teacher-Dorm-Incidents',   params: { dormId: 'kilimanjaro' } },
+      { key: 'rollcall',  icon: 'checkmark-done-outline', label: 'Roll Call',  route: 'Teacher-Dorm-RollCall',   params: { dormId: 'kilimanjaro' } },
+      { key: 'inspect',   icon: 'shield-checkmark-outline', label: 'Inspection', route: 'Teacher-Dorm-Inspection', params: { dormId: 'kilimanjaro' } },
+      { key: 'incidents', icon: 'warning-outline',        label: 'Incidents',  route: 'Teacher-Dorm-Incidents',  params: { dormId: 'kilimanjaro' } },
     ],
   },
   {
     id: 'club-patron',
     assigned: true,
-    icon: 'ribbon',
+    icon: 'award',           // Feather
     title: 'Club Patron',
     tab: 'CLUB PATRON',
     subtitle: 'Debate Club · 34 members',
@@ -94,9 +90,9 @@ const ALL_ROLES = [
       'Supervise club finances and resources',
     ],
     quickActions: [
-      { key: 'manage',     icon: 'settings-outline',  label: 'Manage Club', route: 'Teacher-Club-Manage',         params: { clubId: 'c1' } },
-      { key: 'attendance', icon: 'checkbox-outline',  label: 'Attendance',  route: 'Teacher-Club-Attendance',     params: { clubId: 'c1' } },
-      { key: 'announce',   icon: 'megaphone-outline', label: 'Announce',    route: 'Teacher-Club-Announcements',  params: { clubId: 'c1' } },
+      { key: 'manage',     icon: 'settings-outline',  label: 'Manage Club', route: 'Teacher-Club-Manage',        params: { clubId: 'c1' } },
+      { key: 'attendance', icon: 'checkmark-circle-outline', label: 'Attendance', route: 'Teacher-Club-Attendance', params: { clubId: 'c1' } },
+      { key: 'announce',   icon: 'megaphone-outline', label: 'Announce',    route: 'Teacher-Club-Announcements', params: { clubId: 'c1' } },
     ],
   },
 ];
@@ -139,7 +135,6 @@ function RolePanel({ role, navigation, colors }) {
       contentContainerStyle={styles.panelContent}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header */}
       <View style={styles.panelHero}>
         <View style={styles.panelIcon}>
           <Feather name={role.icon} size={26} color={colors.accent} />
@@ -148,11 +143,9 @@ function RolePanel({ role, navigation, colors }) {
         <Text style={styles.panelSubtitle}>{role.subtitle}</Text>
       </View>
 
-      {/* Summary */}
       <Text style={styles.sectionTitle}>WHAT THIS ROLE MEANS</Text>
       <Text style={styles.summary}>{role.summary}</Text>
 
-      {/* Duties */}
       <Text style={styles.sectionTitle}>MAIN DUTIES</Text>
       <View style={styles.dutiesBlock}>
         {role.duties.map((d, i) => (
@@ -163,7 +156,6 @@ function RolePanel({ role, navigation, colors }) {
         ))}
       </View>
 
-      {/* Quick actions */}
       <Text style={styles.sectionTitle}>QUICK ACTIONS</Text>
       <View style={styles.actionsBlock}>
         {role.quickActions.map((a) => (
@@ -189,7 +181,6 @@ export default function TeacherResponsibilities({ navigation }) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
-  // In production: fetch the teacher's assigned roles from the API.
   const myRoles = useMemo(() => ALL_ROLES.filter((r) => r.assigned), []);
   const [activeId, setActiveId] = useState(myRoles[0]?.id ?? null);
 
@@ -229,7 +220,6 @@ export default function TeacherResponsibilities({ navigation }) {
           <View style={{ width: 22 }} />
         </View>
 
-        {/* Tabs — one per role the teacher actually holds */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -247,7 +237,6 @@ export default function TeacherResponsibilities({ navigation }) {
           ))}
         </ScrollView>
 
-        {/* Panel — content of the active role */}
         {activeRole && (
           <RolePanel
             role={activeRole}
