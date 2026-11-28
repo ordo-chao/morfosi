@@ -39,11 +39,12 @@ export const STUDENT_NAV_LINKS = [
 
 /* ---------- TEACHER ---------- */
 export const TEACHER_MENU_TABS = [
-  { key: 'academic',         label: 'Academic',              sub: 'Classes & Grading',            icon: 'school-outline',      lib: 'ion' },
-  { key: 'extended',         label: 'Extended Timetable',    sub: 'Preps · Weekends · Duty',      icon: 'time-outline',        lib: 'ion' },
-  { key: 'clubs',            label: 'Clubs',                 sub: 'Societies & Activities',       icon: 'people-outline',      lib: 'ion' },
-  { key: 'resources',        label: 'Resources',             sub: 'Materials & Question Bank',    icon: 'book-open-outline',   lib: 'material' },
-  { key: 'responsibilities', label: 'Teacher Responsibilities', sub: 'See your responsibilities', icon: 'trophy-outline',      lib: 'ion' },
+  { key: 'academic',         label: 'Academic',                 sub: 'Classes & Grading',              icon: 'school-outline',    lib: 'ion' },
+  { key: 'extended',         label: 'Extended Timetable',       sub: 'Preps · Weekends · Duty',        icon: 'time-outline',      lib: 'ion' },
+  { key: 'clubs',            label: 'Clubs',                    sub: 'Societies & Activities',         icon: 'people-outline',    lib: 'ion' },
+  { key: 'resources',        label: 'Resources',                sub: 'Materials & Question Bank',      icon: 'book-open-outline', lib: 'material' },
+  { key: 'responsibilities', label: 'Teacher Responsibilities', sub: 'See your responsibilities',      icon: 'trophy-outline',    lib: 'ion' },
+  { key: 'finances',         label: 'Finances',                 sub: 'Tuition · Allowances · Withdraw', icon: 'wallet-outline',   lib: 'ion' },  // ← NEW
 ];
 
 export const TEACHER_NAV_LINKS = [

@@ -71,6 +71,7 @@ const TEACHER_NO_NAV_ROUTES = [
    'Teacher-Responsibilities', 'Teacher-Attendance-Mark', 'Teacher-Class-Detail',
    'Teacher-Grades-Report', 'Teacher-Department-Teachers', 'Teacher-Department-Schemes',
    'Teacher-Department-Performance', 'Teacher-Dorm-RollCall', 'Teacher-Dorm-Inspection',
+   'Teacher-Finances', 'Teacher-Extended-Timetable',
 
   // Clubs (every child screen too)
   'Teacher-Clubs',
@@ -97,58 +98,62 @@ const TEACHER_NO_HEADER_ROUTES = [
 ];
 
 const TEACHER_MENU_TAB_ROUTES = {
-  academic:   'Teacher-Dashboard',
-  clubs:      'Teacher-Clubs',
-  resources:  'Teacher-Resources',
-  responsibilities: 'Teacher-Responsibilities',
+  academic:         'Teacher-Dashboard',
   extended:         'Teacher-Extended-Timetable',
+  clubs:            'Teacher-Clubs',
+  resources:        'Teacher-Resources',
+  responsibilities: 'Teacher-Responsibilities',
+  finances:         'Teacher-Finances',           // ← NEW
 };
 
 const TEACHER_ROUTE_TO_MENU_TAB = {
-  // academic
-  'Teacher-Dashboard':       'academic',
-  'Teacher-Classes':         'academic',
-  'Teacher-Class-Detail':    'academic',
-  'Teacher-Class-Roster':    'academic',
-  'Teacher-Student-Detail':  'academic',
-  'Teacher-Tasks':           'academic',
-  'Teacher-Tasks-Detail':    'academic',
-  'Teacher-Task-Detail':     'academic',
-  'Teacher-Tasks-Create':    'academic',
-  'Teacher-Tasks-Edit':      'academic',
-  'Teacher-Submission-Grade':'academic',
-  'Teacher-Grades':          'academic',
-  'Teacher-Grades-Entry':    'academic',
-  'Teacher-Grades-Report':   'academic',
-  'Teacher-Attendance':      'academic',
-  'Teacher-Attendance-Mark': 'academic',
-  'Teacher-Attendance-History':'academic',
-  'Teacher-Announcements':   'academic',
-  'Teacher-Announcements-Create':'academic',
+  // ─── Academic ──────────────────────────────────────────────
+  'Teacher-Dashboard':                'academic',
+  'Teacher-Tasks':                    'academic',
+  'Teacher-Task-Detail':              'academic',   // ← registered name (singular "Task")
+  'Teacher-Tasks-Create':             'academic',
+  'Teacher-Tasks-Edit':               'academic',
+  'Teacher-Classes':                  'academic',
+  'Teacher-Class-Detail':             'academic',
+  'Teacher-Attendance-Mark':          'academic',
+  'Teacher-Grades-Report':            'academic',
 
-  // clubs (every child screen — this is the actual fix)
+  // Department (HOD) — rolled up under Academic
+  'Teacher-Department-Teachers':      'academic',
+  'Teacher-Department-Schemes':       'academic',
+  'Teacher-Department-Performance':   'academic',
+
+  // ─── Extended Timetable ────────────────────────────────────
+  'Teacher-Extended-Timetable':       'extended',
+
+  // ─── Clubs ─────────────────────────────────────────────────
   'Teacher-Clubs':                    'clubs',
   'Teacher-Club-Detail':              'clubs',
   'Teacher-Club-Manage':              'clubs',
   'Teacher-Club-Attendance':          'clubs',
   'Teacher-Club-Announcements':       'clubs',
   'Teacher-Club-Announcements-Form':  'clubs',
-  'Teacher-Club-Announcement-Create': 'clubs',
   'Teacher-Club-Event':               'clubs',
-  'Teacher-ClubEvent':                'clubs',
-  'Teacher-ClubEvent-Create':         'clubs',
 
-  // resources
-  'Teacher-Resources':        'resources',
-  'Teacher-Materials-Form': 'resources',
-  'Teacher-Material-Detail':   'resources',
-  'Teacher-Question-Form':   'resources',
+  // ─── Resources ─────────────────────────────────────────────
+  'Teacher-Resources':                'resources',
+  'Teacher-Materials-Form':           'resources',
+  'Teacher-Material-Detail':          'resources',
+  'Teacher-Question-Form':            'resources',
 
-  // responsibilities (Campus)
-  'Teacher-Responsibilities':    'responsibilities',
-  'Team-Detail':       'responsibilities',
-  'Fixtures':          'responsibilities',
-  'Member-List':       'responsibilities',
+  // ─── Responsibilities ──────────────────────────────────────
+  'Teacher-Responsibilities':         'responsibilities',
+  'Teacher-Dorm-RollCall':            'responsibilities',
+  'Teacher-Dorm-Inspection':          'responsibilities',
+  'Teacher-Dorm-Incident':            'responsibilities',   // ← registered name (singular "Incident")
+
+  // ─── Finances ──────────────────────────────────────────────
+  'Teacher-Finances':                 'finances',
+
+  // ─── Profile / settings (no tab highlight needed) ──────────
+  //   Teacher-Profile          → no tab
+  //   Teacher-Profile-Edit     → no tab
+  //   Teacher-Notifications    → no tab
 };
 
 /* ---------- STAFF ---------- */
