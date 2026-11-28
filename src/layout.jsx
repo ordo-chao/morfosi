@@ -101,6 +101,7 @@ const TEACHER_MENU_TAB_ROUTES = {
   clubs:      'Teacher-Clubs',
   resources:  'Teacher-Resources',
   responsibilities: 'Teacher-Responsibilities',
+  extended:         'Teacher-Extended-Timetable',
 };
 
 const TEACHER_ROUTE_TO_MENU_TAB = {

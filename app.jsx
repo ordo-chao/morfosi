@@ -82,6 +82,7 @@ import TeacherDepartmentPerformance  from './src/screens/teachers/department/per
 import TeacherDormRollCall from './src/screens/teachers/dorm/roll-call/index.jsx'
 import TeacherDormInspection from './src/screens/teachers/dorm/inspection/index.jsx'
 import TeacherDormIncident from './src/screens/teachers/dorm/incident/index.jsx'
+import TeacherExtendedTimetable from './src/screens/teachers/extended-timetable/index.jsx'
 
 const Stack = createStackNavigator();
 
@@ -184,6 +185,7 @@ function Navigator() {
           <Stack.Screen name="Teacher-Dorm-RollCall"    component={TeacherDormRollCall}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Dorm-Inspection"    component={TeacherDormInspection}   options={{ headerShown: false }} />
           <Stack.Screen name="Teacher-Dorm-Incident"    component={TeacherDormIncident}   options={{ headerShown: false }} />
+          <Stack.Screen name="Teacher-Extended-Timetable" component={TeacherExtendedTimetable} options={{ headerShown: false }} />
         </Stack.Navigator>
         </PostHogProvider>
       </NavigationContainer>
