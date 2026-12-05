@@ -57,14 +57,6 @@ useEffect(() => {
   //   }
   // };
 
-  posthog.capture('morfosi_posthog_test', {
-  source: 'android',
-  environment: __DEV__ ? 'development' : 'production',
-  timestamp: new Date().toISOString(),
-});
-
-
-
   // login();
 });
 
