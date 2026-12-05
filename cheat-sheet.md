@@ -731,3 +731,123 @@ const AuthenticationScreen = () => {
 };
 
 export default AuthenticationScreen;
+
+
+
+## Commit Message Guidelines
+
+We follow the **Conventional Commits** specification to maintain consistent, readable, and meaningful commit history.
+
+Every commit message should follow this structure:
+
+```text
+<type>(<scope>): <description>
+```
+
+- **type:** The category of change being introduced.
+- **scope:** The area of the application affected (optional but recommended).
+- **description:** A short, clear explanation of the change.
+
+### Common Commit Types
+
+| Type | Description |
+|---|---|
+| `feat` | Introduces a new feature or functionality. |
+| `fix` | Fixes a bug or unexpected behavior. |
+| `docs` | Adds or updates documentation. |
+| `refactor` | Restructures existing code without changing its external behavior. |
+| `test` | Adds, modifies, or improves tests. |
+| `perf` | Improves application performance or efficiency. |
+| `security` | Introduces security improvements or addresses vulnerabilities. |
+| `chore` | Handles routine maintenance, dependency updates, or non-functional changes. |
+| `ci` | Modifies CI/CD pipelines, workflows, or automation. |
+| `build` | Changes build systems, build scripts, or external build dependencies. |
+| `style` | Makes formatting or stylistic changes without affecting functionality. |
+| `revert` | Reverts a previously introduced commit. |
+
+### Commit Message Examples
+
+**Features**
+```bash
+feat(assignments): add assignment submission endpoint
+feat(auth): implement refresh token authentication
+feat(notifications): add push notification support
+```
+
+**Bug Fixes**
+```bash
+fix(auth): prevent unauthorized access to protected routes
+fix(database): resolve connection timeout issue
+fix(navigation): handle invalid screen transitions
+```
+
+**Code Refactoring**
+```bash
+refactor(users): extract user business logic into service
+refactor(api): centralize error handling
+```
+
+**Documentation**
+```bash
+docs(readme): update installation instructions
+docs(api): document authentication endpoints
+```
+
+**Testing**
+```bash
+test(announcements): add announcement controller tests
+test(auth): cover token expiration scenarios
+```
+
+**Security**
+```bash
+security(middleware): strengthen request validation
+security(auth): prevent insecure token handling
+```
+
+**Performance**
+```bash
+perf(database): optimize announcement queries
+perf(components): reduce unnecessary re-renders
+```
+
+**Maintenance**
+```bash
+chore(deps): update project dependencies
+chore(config): update environment configuration
+```
+
+**CI/CD**
+```bash
+ci(github-actions): add automated test workflow
+ci(release): configure Android release pipeline
+```
+
+### Breaking Changes
+
+If a commit introduces a breaking change, append `!` after the type or scope.
+
+```bash
+feat(api)!: replace legacy authentication endpoints
+```
+
+Alternatively, include a `BREAKING CHANGE` footer:
+
+```text
+feat(auth): redesign authentication response
+
+BREAKING CHANGE: The login endpoint now returns a different response structure.
+```
+
+### Best Practices
+
+1. Use the imperative mood: `add`, `fix`, `update`, or `remove`.
+2. Keep descriptions concise and meaningful.
+3. Use lowercase for commit types and descriptions.
+4. Use scopes to identify the affected module or functionality.
+5. Avoid vague messages such as `update code`, `fix stuff`, or `changes`.
+6. Do not combine unrelated changes into a single commit.
+7. Clearly identify breaking changes.
+8. Reference relevant issue numbers where appropriate.
+
+**Remember:** A good commit message should explain what changed and, where necessary, why it changed.
