@@ -4,6 +4,7 @@ import { makeStyles } from './css.js';
 import { usePostHog } from 'posthog-react-native'
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { posthog } from '../../config/posthog.js';
 import Config from 'react-native-config';
 import { useTheme } from '../../theme/themeContext.jsx';
 
@@ -56,10 +57,8 @@ useEffect(() => {
   //   }
   // };
 
-
-
   // login();
-}, []);
+});
 
 
 
