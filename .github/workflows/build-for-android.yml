@@ -106,6 +106,7 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          WEB_CLIENT_ID: ${{ secrets.WEB_CLIENT_ID }}
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
           KEYCHAIN_KEY: ${{ secrets.KEYCHAIN_KEY }}
@@ -125,12 +126,19 @@ jobs:
             exit 1
           fi
 
+          if [ -z "$WEB_CLIENT_ID" ]; then
+            echo "::error::WEB_CLIENT_ID is missing."
+            exit 1
+          fi
+
           echo "::add-mask::$POSTHOG_API_KEY"
           echo "::add-mask::$KEYCHAIN_KEY"
+          echo "::add-mask::$WEB_CLIENT_ID"
 
           {
             printf 'API_URL=%s\n' "$API_URL"
             printf 'FIREBASE_API_KEY=%s\n' "$FIREBASE_API_KEY"
+            printf 'WEB_CLIENT_ID=%s\n' "$WEB_CLIENT_ID"
             printf 'POSTHOG_API_KEY=%s\n' "$POSTHOG_API_KEY"
             printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST"
             printf 'KEYCHAIN_KEY=%s\n' "$KEYCHAIN_KEY"
