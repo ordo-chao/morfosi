@@ -4,6 +4,8 @@ adb uninstall com.morfosi
 
 npx react-native run-android --active-arch-only --main-activity MainActivityDefault
 
+npx react-native log-android
+
 # Cheat sheet for watermelondb
 
 Let's build a complete **Users CRUD screen** in Morfosi using your existing NitromelonDB setup.

@@ -1,86 +1,56 @@
-import React, { useState , useEffect } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView ,Alert } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
+
 import { makeStyles } from './css.js';
-import { usePostHog } from 'posthog-react-native'
+import { usePostHog } from 'posthog-react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { posthog } from '../../config/posthog.js';
-import Config from 'react-native-config';
 import { useTheme } from '../../theme/themeContext.jsx';
 
-
-// import { Q } from 'nitromelondb';
-import { Keychain } from '../../storage';
-import { database } from '../../database';
-import { displayLocalNotification  } from '../../notifications';
+import { loginController } from './controller.js';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordHidden, setIsPasswordHidden] = useState(true);
-  const posthog = usePostHog()
+  const [isLoading, setIsLoading] = useState(false);
+
+  const posthog = usePostHog();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
-useEffect(() => {
-  // const testDb = async () => {
-  //   try {
-  //     await database.write(async () => {
-  //       await database.get('users').create((user) => {
-  //         user.name = 'John Doe';
-  //         user.email = 'john@example.com';
-  //         user.avatar = null;
-  //         user.createdAt = Date.now();
-  //         user.updatedAt = Date.now();
-  //       });
-  //     });
+  const handleLogin = async () => {
+    posthog.capture('button_pressed', {
+      button_name: 'signin',
+    });
 
-  //     const users = await database.get('users').query().fetch();
-  //     console.log(users)
-  //   } catch (error) {
-  //     console.error('Failed to create user:', error);
-  //   }
-  // };
+    if (isLoading) return;
+    
+    setIsLoading(true);
 
-  //   const login = async () => {
-  //   try {
-  //     const saved = await Keychain.saveCredentials(
-  //       'prince@example.com',
-  //       'sample-access-token',
-  //     );
+    try {
+      // Authenticate through controller
+      await loginController(email, password , navigation);
 
-  //     if (saved) {
-  //       Alert.alert('Success', 'Credentials saved securely.');
-  //     }
-  //   } catch (error) {
-  //     Alert.alert('Error', 'Could not save credentials.');
-  //   }
-  // };
+    } catch (error) {
+      console.error('Login error:', error);
 
-  // login();
-});
-
-
-
-
-
-  const handlePress = async () => {
-        posthog.capture('button_pressed', {
-            button_name: 'signin'
-        })
-
-        await displayLocalNotification({
-        title: 'Login Successful 🎉',
-        body: `Welcome back, Test!`,
-        channelId: 'general',
-        data: {
-          type: 'login_success',
-          userId: '1',
-        },
-      });
-
-        navigation.navigate('Teacher-Dashboard')
+      Alert.alert(
+        'Login Failed',
+        error.message || 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setIsLoading(false);
     }
+  };
 
   return (
     <View style={styles.container}>
@@ -91,16 +61,17 @@ useEffect(() => {
       >
         <View style={styles.inner}>
 
-
           <Text style={styles.labelBar}>[ AUTH / SIGN IN ]</Text>
 
           <Text style={styles.title}>WELCOME</Text>
+
           <Text style={styles.subtitle}>
             Sign in to continue. New here? Create an account below.
           </Text>
 
           <View style={styles.inputContainer}>
             <Text style={styles.label}>// EMAIL</Text>
+
             <TextInput
               style={styles.input}
               placeholder="you@example.com"
@@ -111,9 +82,11 @@ useEffect(() => {
               textContentType="emailAddress"
               value={email}
               onChangeText={setEmail}
+              editable={!isLoading}
             />
 
             <Text style={styles.label}>// PASSWORD</Text>
+
             <View style={styles.passwordWrapper}>
               <TextInput
                 style={styles.passwordInput}
@@ -124,11 +97,16 @@ useEffect(() => {
                 secureTextEntry={isPasswordHidden}
                 value={password}
                 onChangeText={setPassword}
+                editable={!isLoading}
               />
+
               <TouchableOpacity
                 style={styles.eyeIconContainer}
                 onPress={() => setIsPasswordHidden(!isPasswordHidden)}
-                accessibilityLabel={isPasswordHidden ? 'Show password' : 'Hide password'}
+                disabled={isLoading}
+                accessibilityLabel={
+                  isPasswordHidden ? 'Show password' : 'Hide password'
+                }
               >
                 <Ionicons
                   name={isPasswordHidden ? 'eye-off-outline' : 'eye-outline'}
@@ -138,26 +116,48 @@ useEffect(() => {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('SendEmail')}>
-              <Text style={styles.forgotPassword}>FORGOT PASSWORD?</Text>
-            </TouchableOpacity>
-
             <TouchableOpacity
-              style={styles.button}
-              onPress={() => handlePress()}
+              onPress={() => navigation.navigate('SendEmail')}
+              disabled={isLoading}
             >
-              <Text style={styles.buttonText}>SIGN IN →</Text>
+              <Text style={styles.forgotPassword}>
+                FORGOT PASSWORD?
+              </Text>
             </TouchableOpacity>
 
-            {/* <Text style={styles.registerText}>
-              Don't have an account?{' '}
-              <Text
-                style={styles.registerLink}
-                onPress={() => navigation.navigate('SignUp')}
-              >
-                Sign up
-              </Text>
-            </Text> */}
+            {/* LOGIN BUTTON */}
+            <TouchableOpacity
+              style={[
+                styles.button,
+                isLoading && { opacity: 0.7 },
+              ]}
+              onPress={handleLogin}
+              disabled={isLoading}
+              activeOpacity={0.8}
+            >
+              {isLoading ? (
+                <View style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <ActivityIndicator
+                    size="small"
+                    color="#FFFFFF"
+                  />
+                  <Text style={[
+                    styles.buttonText,
+                    { marginLeft: 10 },
+                  ]}>
+                    SIGNING IN...
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.buttonText}>
+                  SIGN IN →
+                </Text>
+              )}
+            </TouchableOpacity>
 
             <View style={styles.dividerRow}>
               <View style={styles.dividerLine} />
@@ -169,6 +169,7 @@ useEffect(() => {
               <TouchableOpacity
                 style={styles.continue}
                 onPress={() => navigation.navigate('Dashboard')}
+                disabled={isLoading}
               >
                 <FontAwesome
                   name="google"
@@ -176,12 +177,16 @@ useEffect(() => {
                   color={colors.fg}
                   style={styles.socialIcon}
                 />
-                <Text style={styles.continueText}>CONTINUE WITH GOOGLE</Text>
+
+                <Text style={styles.continueText}>
+                  CONTINUE WITH GOOGLE
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.continue}
                 onPress={() => navigation.navigate('Dashboard')}
+                disabled={isLoading}
               >
                 <FontAwesome
                   name="apple"
@@ -189,9 +194,13 @@ useEffect(() => {
                   color={colors.fg}
                   style={styles.socialIcon}
                 />
-                <Text style={styles.continueText}>CONTINUE WITH APPLE</Text>
+
+                <Text style={styles.continueText}>
+                  CONTINUE WITH APPLE
+                </Text>
               </TouchableOpacity>
             </View>
+
           </View>
         </View>
       </ScrollView>
