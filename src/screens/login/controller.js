@@ -4,6 +4,7 @@ import { Keychain } from '../../storage';
 import { database } from '../../database';
 import { displayLocalNotification } from '../../notifications';
 
+import { signInWithGoogle } from '../../services/googleAuth.service.js';
 
 // Logs in the user 
 export const loginController = async (email, password , navigation) => {

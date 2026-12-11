@@ -16,6 +16,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../theme/themeContext.jsx';
 
 import { loginController } from './controller.js';
+import { signInWithGoogle } from '../../services/googleAuth.service.js';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
@@ -33,15 +34,43 @@ export default function Login({ navigation }) {
     });
 
     if (isLoading) return;
-    
+
     setIsLoading(true);
 
     try {
       // Authenticate through controller
-      await loginController(email, password , navigation);
+      await loginController(email, password, navigation);
 
     } catch (error) {
-      console.error('Login error:', error);
+
+      Alert.alert(
+        'Login Failed',
+        error.message || 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLoginWithGoogle = async () => {
+    posthog.capture('button_pressed', {
+      button_name: 'signin',
+    });
+
+    if (isLoading) return;
+
+    setIsLoading(true);
+
+    try {
+      // Authenticate through controller
+      const user = await signInWithGoogle();
+
+      Alert.alert(
+        'Login Sucess',
+        "Intergrated google login"
+      );
+
+    } catch (error) {
 
       Alert.alert(
         'Login Failed',
@@ -168,7 +197,7 @@ export default function Login({ navigation }) {
             <View style={styles.continueContainer}>
               <TouchableOpacity
                 style={styles.continue}
-                onPress={() => navigation.navigate('Dashboard')}
+                onPress={handleLoginWithGoogle}
                 disabled={isLoading}
               >
                 <FontAwesome
