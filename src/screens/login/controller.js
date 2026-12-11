@@ -1,0 +1,116 @@
+import Config from 'react-native-config';
+import { isInternetConnected } from '../../network/index.js';
+import { Keychain } from '../../storage';
+import { database } from '../../database';
+import { displayLocalNotification } from '../../notifications';
+
+
+// Logs in the user 
+export const loginController = async (email, password , navigation) => {
+
+      if (!email.trim() || !password) {
+      throw new Error('Need credentials', 'Email and password are required.');
+    }
+
+  // Check internet connectivity
+  const connected = await isInternetConnected();
+
+  if (!connected) {
+    throw new Error(
+      'No internet connection. Please check your connection and try again.'
+    );
+  }
+
+  // Send login request
+  const response = await fetch(`${Config.API_URL}/user/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+    }),
+  });
+
+  // Parse response safely
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('Invalid response received from the server.');
+  }
+
+  // Handle unsuccessful requests
+  if (!response.ok) {
+    throw new Error(
+      data.message || 'Login failed. Please try again.'
+    );
+  }
+
+      await save_user_data(data);
+
+          // Save authentication credentials securely
+    await save_access_key(data);
+
+    // Login notification
+    await displayLocalNotification({
+      title: 'Login Successful',
+      body: `Welcome back, ${data.first_name} ${data.last_name}`,
+      channelId: 'general',
+      data: {
+        type: 'login_success',
+        userId: data.id,
+      },
+    });
+  
+      if (data.role === 'student') {
+        navigation.navigate('Student-Dashboard');
+      } else {
+        navigation.navigate('Teacher-Dashboard');
+      }
+
+};
+
+// Saves the data to the backend
+  const save_user_data = async (data) => {
+    try {
+      await database.write(async () => {
+        await database.get('users').create((user) => {
+          user.user_id = data.id;
+          user.first_name = data.first_name;
+          user.last_name = data.last_name;
+          user.email = data.email;
+          user.role = data.role;
+          user.phone = data.phone;
+          user.is_active = data.is_active;
+          user.last_seen = data.last_seen;
+          user.created_at = data.created_at;
+          user.updated_at = data.updated_at;
+          user.deleted_at = data.deleted_at;
+        });
+      });
+    } catch (error) {
+      console.error('Failed to create user:', error);
+      throw error;
+    }
+  };
+
+// Saves the access key 
+  const save_access_key = async (data) => {
+    try {
+      const saved = await Keychain.saveCredentials(
+        data.id,
+        data.token,
+      );
+
+      if (!saved) {
+        throw new Error('Could not save credentials securely.');
+      }
+    } catch (error) {
+      console.error('Credential storage failed:', error);
+      throw error;
+    }
+  };

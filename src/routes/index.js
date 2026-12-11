@@ -5,6 +5,10 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { useTheme } from '../theme/themeContext.jsx';
 import { posthog } from '../config/posthog.js';
 import { PostHogProvider } from 'posthog-react-native'
+import NetworkStatus from '../components/network-status/index.jsx'
+import { QueryClientProvider } from '@tanstack/react-query';
+import  queryClient  from '../query/query-client.js';
+import '../query/online-manager.js';
 
 import Login from '../screens/login/index.jsx';
 import SignUp from '../screens/signup/index.jsx';
@@ -89,6 +93,8 @@ function Navigator() {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <NetworkStatus/>
+      <QueryClientProvider client={queryClient}>
       <NavigationContainer theme={isDark ? DarkTheme : DefaultTheme}>
         <PostHogProvider
         client={posthog}
@@ -187,6 +193,7 @@ function Navigator() {
         </Stack.Navigator>
         </PostHogProvider>
       </NavigationContainer>
+      </QueryClientProvider>
     </SafeAreaView>
   );
 }

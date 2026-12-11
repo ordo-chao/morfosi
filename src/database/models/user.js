@@ -4,18 +4,25 @@ import { text, field } from 'nitromelondb/decorators';
 export default class User extends Model {
   static table = 'users';
 
-  @text('name')
-  name;
+   @text('user_id') user_id;
 
-  @text('email')
-  email;
+  @text('first_name') first_name;
 
-  @text('avatar')
-  avatar;
+  @text('last_name') last_name;
 
-  @field('created_at')
-  createdAt;
+  @text('email') email;
 
-  @field('updated_at')
-  updatedAt;
+  @text('role') role;
+
+  @text('phone') phone;
+
+  @field('is_active') is_active;
+
+  @field('last_seen') last_seen;
+
+  @field('created_at') created_at;
+
+  @field('updated_at') updated_at;
+
+  @field('deleted_at') deleted_at;
 }
