@@ -15,8 +15,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../theme/themeContext.jsx';
 
-import { loginController } from './controller.js';
-import { signInWithGoogle } from '../../services/googleAuth.service.js';
+import { passwordloginController , googleLoginController } from './controller.js';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
@@ -30,7 +29,7 @@ export default function Login({ navigation }) {
 
   const handleLogin = async () => {
     posthog.capture('button_pressed', {
-      button_name: 'signin',
+      button_name: 'signin with password',
     });
 
     if (isLoading) return;
@@ -39,7 +38,7 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await loginController(email, password, navigation);
+      await passwordloginController(email, password, navigation);
 
     } catch (error) {
 
@@ -54,7 +53,7 @@ export default function Login({ navigation }) {
 
   const handleLoginWithGoogle = async () => {
     posthog.capture('button_pressed', {
-      button_name: 'signin',
+      button_name: 'signin with google',
     });
 
     if (isLoading) return;
@@ -63,15 +62,9 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      const user = await signInWithGoogle();
-
-      Alert.alert(
-        'Login Sucess',
-        "Intergrated google login"
-      );
+      await googleLoginController(navigation)
 
     } catch (error) {
-
       Alert.alert(
         'Login Failed',
         error.message || 'Something went wrong. Please try again.'
