@@ -86,22 +86,63 @@ jobs:
           MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
           MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
           MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.MYAPP_UPLOAD_KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ github.workspace }}/android/app/upload-keystore.keystore
         run: |
-          if [ -n "$MYAPP_UPLOAD_KEYSTORE_B64" ]; then
-            KEYSTORE_PATH="$RUNNER_TEMP/upload-keystore.keystore"
-            printf '%s' "$MYAPP_UPLOAD_KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
-            chmod 600 "$KEYSTORE_PATH"
+          set -e
 
-            echo "UPLOAD_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS=$MYAPP_UPLOAD_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD=$MYAPP_UPLOAD_STORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$MYAPP_UPLOAD_KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "Configured release signing keystore from secrets."
-          else
-            echo "::error::MYAPP_UPLOAD_KEYSTORE_B64 secret is missing."
-            exit 1
-          fi
+          # Validate required secrets
+          for SECRET_NAME in \
+            MYAPP_UPLOAD_KEYSTORE_B64 \
+            MYAPP_UPLOAD_KEY_ALIAS \
+            MYAPP_UPLOAD_STORE_PASSWORD \
+            MYAPP_UPLOAD_KEY_PASSWORD
+          do
+            if [ -z "${!SECRET_NAME}" ]; then
+              echo "::error::$SECRET_NAME is missing."
+              exit 1
+            fi
+          done
+
+          # Create Android directories
+          mkdir -p android/app
+
+          # Decode permanent release keystore
+          printf '%s' "$MYAPP_UPLOAD_KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+
+          chmod 600 "$KEYSTORE_PATH"
+
+          # Generate keystore.properties
+          python3 - <<'PY'
+          import os
+
+          properties = {
+              "storeFile": os.environ["KEYSTORE_PATH"],
+              "storePassword": os.environ["MYAPP_UPLOAD_STORE_PASSWORD"],
+              "keyAlias": os.environ["MYAPP_UPLOAD_KEY_ALIAS"],
+              "keyPassword": os.environ["MYAPP_UPLOAD_KEY_PASSWORD"],
+          }
+
+          def escape_property(value):
+              return (
+                  value.replace("\\", "\\\\")
+                       .replace("\n", "\\n")
+                       .replace("\r", "\\r")
+                       .replace("=", "\\=")
+                       .replace(":", "\\:")
+              )
+
+          with open("android/keystore.properties", "w") as f:
+              for key, value in properties.items():
+                  f.write(f"{key}={escape_property(value)}\n")
+          PY
+
+          chmod 600 android/keystore.properties
+
+          # Verify files exist without exposing credentials
+          test -s "$KEYSTORE_PATH"
+          test -s android/keystore.properties
+
+          echo "Android release signing configured successfully."
 
       - name: Create .env file
         env:
@@ -181,7 +222,9 @@ jobs:
         run: |
           rm -f .env
           rm -f android/app/google-services.json
-          rm -f "$RUNNER_TEMP/upload-keystore.keystore"
+          rm -f android/keystore.properties
+          rm -f android/app/upload-keystore.keystore
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
 
       - name: Verify and Rename Single APK
         id: apk_name
