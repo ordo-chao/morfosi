@@ -222,9 +222,7 @@ jobs:
         run: |
           rm -f .env
           rm -f android/app/google-services.json
-          rm -f android/keystore.properties
-          rm -f android/app/upload-keystore.keystore
-          rm -f "$RUNNER_TEMP/firebase-sa.json"
+          rm -f "$RUNNER_TEMP/upload-keystore.keystore"
 
       - name: Verify and Rename Single APK
         id: apk_name
