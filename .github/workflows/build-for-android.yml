@@ -99,7 +99,8 @@ jobs:
             echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$MYAPP_UPLOAD_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "Configured release signing keystore from secrets."
           else
-            echo "MYAPP_UPLOAD_KEYSTORE_B64 not set; release build will fall back to debug signing config."
+            echo "::error::MYAPP_UPLOAD_KEYSTORE_B64 secret is missing."
+            exit 1
           fi
 
       - name: Create .env file

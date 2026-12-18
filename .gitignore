@@ -78,3 +78,8 @@ yarn-error.log
 !.env.example
 android/app/*.json
 Variant debug Config.txt
+android/keystore.properties
+# Android signing credentials
+android/keystore.properties
+android/app/*.keystore
+android/app/*.jks
