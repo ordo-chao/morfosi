@@ -4,7 +4,22 @@ apply plugin: "com.facebook.react"
 
 /**
  * Load release signing credentials.
+ *
  * Location: android/keystore.properties
+ *
+ * Supports both formats:
+ *
+ * Local:
+ * MYAPP_UPLOAD_STORE_FILE=my-upload-key.keystore
+ * MYAPP_UPLOAD_KEY_ALIAS=my-key-alias
+ * MYAPP_UPLOAD_STORE_PASSWORD=your-password
+ * MYAPP_UPLOAD_KEY_PASSWORD=your-password
+ *
+ * GitHub Actions:
+ * storeFile=app/upload-keystore.keystore
+ * storePassword=your-password
+ * keyAlias=your-key-alias
+ * keyPassword=your-password
  */
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -63,6 +78,7 @@ android {
         applicationId "com.morfosi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+
         versionCode 23
         versionName "0.2.3"
     }
@@ -85,25 +101,61 @@ android {
                 )
             }
 
-            def requiredProperties = [
-                'MYAPP_UPLOAD_STORE_FILE',
-                'MYAPP_UPLOAD_STORE_PASSWORD',
-                'MYAPP_UPLOAD_KEY_ALIAS',
-                'MYAPP_UPLOAD_KEY_PASSWORD'
-            ]
+            // Support both local and GitHub Actions property names.
+            def storeFilePath =
+                keystoreProperties.getProperty("MYAPP_UPLOAD_STORE_FILE") ?:
+                keystoreProperties.getProperty("storeFile")
 
-            requiredProperties.each { property ->
-                if (!keystoreProperties[property]) {
-                    throw new GradleException(
-                        "Missing ${property} in android/keystore.properties."
-                    )
-                }
+            def storePasswordValue =
+                keystoreProperties.getProperty("MYAPP_UPLOAD_STORE_PASSWORD") ?:
+                keystoreProperties.getProperty("storePassword")
+
+            def keyAliasValue =
+                keystoreProperties.getProperty("MYAPP_UPLOAD_KEY_ALIAS") ?:
+                keystoreProperties.getProperty("keyAlias")
+
+            def keyPasswordValue =
+                keystoreProperties.getProperty("MYAPP_UPLOAD_KEY_PASSWORD") ?:
+                keystoreProperties.getProperty("keyPassword")
+
+            // Validate required properties.
+            if (!storeFilePath?.trim()) {
+                throw new GradleException(
+                    "Missing MYAPP_UPLOAD_STORE_FILE or storeFile in android/keystore.properties."
+                )
             }
 
-            storeFile file(keystoreProperties['MYAPP_UPLOAD_STORE_FILE'])
-            storePassword keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
-            keyAlias keystoreProperties['MYAPP_UPLOAD_KEY_ALIAS']
-            keyPassword keystoreProperties['MYAPP_UPLOAD_KEY_PASSWORD']
+            if (!storePasswordValue?.trim()) {
+                throw new GradleException(
+                    "Missing MYAPP_UPLOAD_STORE_PASSWORD or storePassword in android/keystore.properties."
+                )
+            }
+
+            if (!keyAliasValue?.trim()) {
+                throw new GradleException(
+                    "Missing MYAPP_UPLOAD_KEY_ALIAS or keyAlias in android/keystore.properties."
+                )
+            }
+
+            if (!keyPasswordValue?.trim()) {
+                throw new GradleException(
+                    "Missing MYAPP_UPLOAD_KEY_PASSWORD or keyPassword in android/keystore.properties."
+                )
+            }
+
+            // Resolve keystore path relative to the android directory.
+            def releaseKeystoreFile = file(storeFilePath)
+
+            if (!releaseKeystoreFile.exists()) {
+                throw new GradleException(
+                    "Release keystore does not exist: ${releaseKeystoreFile.absolutePath}"
+                )
+            }
+
+            storeFile releaseKeystoreFile
+            storePassword storePasswordValue
+            keyAlias keyAliasValue
+            keyPassword keyPasswordValue
         }
     }
 
@@ -117,14 +169,20 @@ android {
 
         release {
             signingConfig signingConfigs.release
+
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+
+            proguardFiles getDefaultProguardFile(
+                "proguard-android-optimize.txt"
+            ), "proguard-rules.pro"
         }
     }
 }
 
+/**
+ * Dependencies.
+ */
 dependencies {
-    // React Native Android dependency.
     implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {
