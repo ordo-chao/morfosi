@@ -73,7 +73,7 @@ export const passwordloginController = async (email, password, navigation) => {
   if (data.role === 'student') {
     navigation.navigate('Student-Dashboard');
   } else {
-    navigation.navigate('Teacher-Dashboard');
+    navigation.navigate('Student-Dashboard');
   }
 
 };
@@ -94,6 +94,16 @@ export const googleLoginController = async (navigation) => {
         );
 
     } catch (error) {
+              if (
+            error.code ===
+            'auth/account-exists-with-different-credential'
+        ) {
+            throw new Error(
+                'An account with this email already exists. ' +
+                'Please sign in using the provider you initially signed in first, then connect Google ' +
+                'from your Account Settings.'
+            );
+        }
         console.error('Google Login Error:', error);
         throw error;
     }
@@ -123,7 +133,7 @@ export const microsoftLoginController = async (navigation) => {
         ) {
             throw new Error(
                 'An account with this email already exists. ' +
-                'Please sign in using Google first, then connect Microsoft ' +
+                'Please sign in using the provider you initially signed in first, then connect Microsoft ' +
                 'from your Account Settings.'
             );
         }

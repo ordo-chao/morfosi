@@ -24,6 +24,7 @@ import DownloadData from '../screens/download-data/index.jsx';
 import MemberList from '../components/member-list/index.jsx';
 import TeamDetail from '../screens/students/campus/views/sports/team-detail/index.jsx';
 import Fixtures from '../screens/students/campus/views/sports/fixtures/index.jsx';
+import Accounts from '../screens/accounts/index.jsx'
 
 // Student
 import StudentDashboard from '../screens/students/dashboard/index.jsx';
@@ -124,6 +125,7 @@ function Navigator() {
           <Stack.Screen name="About"          component={About}          options={{ headerShown: false }} />
           <Stack.Screen name="Download my data" component={DownloadData} options={{ headerShown: false }} />
           <Stack.Screen name="Member-List"    component={MemberList}    options={{ headerShown: false }} />
+          <Stack.Screen name="Accounts"    component={Accounts}    options={{ headerShown: false }} />
 
           {/* Campus */}
           <Stack.Screen name="Team-Detail"    component={TeamDetail}           options={{ headerShown: false }} />

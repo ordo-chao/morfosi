@@ -27,6 +27,7 @@ export const STUDENT_MENU_TABS = [
 ];
 
 export const STUDENT_NAV_LINKS = [
+    { key: 'Accounts', label: 'Accounts',  icon: 'notifications-outline' },
   { key: 'Student-Notifications', label: 'Notifications',  icon: 'notifications-outline' },
   { key: 'Student-Profile-Edit',  label: 'Edit Profile',   icon: 'person-outline' },
   { key: 'Student-Full-Report',   label: 'Full Report',    icon: 'document-text-outline' },
@@ -48,6 +49,7 @@ export const TEACHER_MENU_TABS = [
 ];
 
 export const TEACHER_NAV_LINKS = [
+  { key: 'Accounts', label: 'Accounts',  icon: 'notifications-outline' },
   { key: 'Teacher-Notifications',  label: 'Notifications',  icon: 'notifications-outline' },
   { key: 'Teacher-Profile-Edit',   label: 'Edit Profile',   icon: 'person-outline' },
   { key: 'Teacher-Announcements',  label: 'Announcements',  icon: 'megaphone-outline' },
