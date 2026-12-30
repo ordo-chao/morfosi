@@ -84,3 +84,4 @@ android/keystore.properties
 android/app/*.keystore
 android/app/*.jks
 src/components/alerts/cheat-sheet.md
+src/config/posthog.js
