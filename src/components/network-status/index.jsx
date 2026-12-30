@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#DC2626',
     padding: 10,
     alignItems: 'center',
+    marginTop: 20
   },
   text: {
     color: '#FFFFFF',

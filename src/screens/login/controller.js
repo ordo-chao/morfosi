@@ -10,7 +10,7 @@ import {
 } from '../../services/microsoftAuth.service.js';
 
 // Logs in the user 
-export const passwordloginController = async (email, password, navigation, showAlert) => {
+export const passwordloginController = async (email, password, navigation, showAlert , posthog) => {
 
   if (!email.trim()) {
     throw new Error('Email are required.');
@@ -73,17 +73,7 @@ export const passwordloginController = async (email, password, navigation, showA
     },
   });
 
-showAlert({
-    type: 'error',
-    variant: 'snackbar',
-    title: 'Upload failed',
-    message: 'Check your internet connection.',
-    actionLabel: 'RETRY',
-
-    onAction: async () => {
-        // await uploadFile();
-    },
-});
+  posthog.identify(data.id, { email: data.email })
   if (data.role === 'student') {
     navigation.navigate('Student-Dashboard');
   } else {
@@ -93,7 +83,7 @@ showAlert({
 };
 
 // Google Login
-export const googleLoginController = async (navigation) => {
+export const googleLoginController = async (navigation , posthog) => {
     try {
         const userCredential = await signInWithGoogle();
 
@@ -104,7 +94,8 @@ export const googleLoginController = async (navigation) => {
         await completeSocialLogin(
             userCredential,
             navigation,
-            '/auth/google'
+            '/auth/google',
+            posthog
         );
 
     } catch (error) {
@@ -125,7 +116,7 @@ export const googleLoginController = async (navigation) => {
 
 
 // Microsoft Login
-export const microsoftLoginController = async (navigation) => {
+export const microsoftLoginController = async (navigation , posthog) => {
     try {
         const userCredential = await signInWithMicrosoft();
 
@@ -136,7 +127,8 @@ export const microsoftLoginController = async (navigation) => {
         await completeSocialLogin(
             userCredential,
             navigation,
-            '/auth/microsoft'
+            '/auth/microsoft',
+            posthog
         );
 
     } catch (error) {
@@ -160,7 +152,7 @@ export const microsoftLoginController = async (navigation) => {
 // Handles successful social authentication.
 const completeSocialLogin = async (    userCredential,
     navigation,
-    endpoint) => {
+    endpoint , posthog) => {
 
     if (!userCredential) {
         return;
@@ -205,6 +197,8 @@ const completeSocialLogin = async (    userCredential,
             userId: data.id,
         },
     });
+
+      posthog.identify(data.id, { email: data.email })
 
     if (data.role === 'student') {
         navigation.navigate('Student-Dashboard');

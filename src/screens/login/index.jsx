@@ -40,7 +40,7 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await passwordloginController(email, password, navigation , showAlert);
+      await passwordloginController(email, password, navigation , showAlert , posthog);
 
     } catch (error) {
 
@@ -67,7 +67,7 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await googleLoginController(navigation)
+      await googleLoginController(navigation , posthog)
 
     } catch (error) {
       showAlert({
@@ -93,7 +93,7 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await microsoftLoginController(navigation)
+      await microsoftLoginController(navigation , posthog)
 
     } catch (error) {
       showAlert({
