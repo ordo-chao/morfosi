@@ -14,6 +14,7 @@ import { usePostHog } from 'posthog-react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../theme/themeContext.jsx';
+import { useAlert } from '../../components/alerts/index.jsx';
 
 import { passwordloginController , googleLoginController , microsoftLoginController } from './controller.js';
 
@@ -22,6 +23,7 @@ export default function Login({ navigation }) {
   const [password, setPassword] = useState('');
   const [isPasswordHidden, setIsPasswordHidden] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const { showAlert, confirm } = useAlert();
 
   const posthog = usePostHog();
   const { colors } = useTheme();
@@ -38,14 +40,17 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await passwordloginController(email, password, navigation);
+      await passwordloginController(email, password, navigation , showAlert);
 
     } catch (error) {
 
-      Alert.alert(
-        'Login Failed',
-        error.message || 'Something went wrong. Please try again.'
-      );
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
+
     } finally {
       setIsLoading(false);
     }
@@ -65,10 +70,12 @@ export default function Login({ navigation }) {
       await googleLoginController(navigation)
 
     } catch (error) {
-      Alert.alert(
-        'Login Failed',
-        error.message || 'Something went wrong. Please try again.'
-      );
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
     } finally {
       setIsLoading(false);
     }
@@ -89,10 +96,12 @@ export default function Login({ navigation }) {
       await microsoftLoginController(navigation)
 
     } catch (error) {
-      Alert.alert(
-        'Login Failed',
-        error.message || 'Something went wrong. Please try again.'
-      );
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
     } finally {
       setIsLoading(false);
     }

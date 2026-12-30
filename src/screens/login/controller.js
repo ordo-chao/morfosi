@@ -8,11 +8,14 @@ import {
     signInWithMicrosoft,
     connectMicrosoftAccount,
 } from '../../services/microsoftAuth.service.js';
-// Logs in the user 
-export const passwordloginController = async (email, password, navigation) => {
 
-  if (!email.trim() || !password) {
-    throw new Error('Need credentials', 'Email and password are required.');
+// Logs in the user 
+export const passwordloginController = async (email, password, navigation, showAlert) => {
+
+  if (!email.trim()) {
+    throw new Error('Email are required.');
+  }else if(!password){
+        throw new Error('Password are required.');
   }
 
   // Check internet connectivity
@@ -70,6 +73,17 @@ export const passwordloginController = async (email, password, navigation) => {
     },
   });
 
+showAlert({
+    type: 'error',
+    variant: 'snackbar',
+    title: 'Upload failed',
+    message: 'Check your internet connection.',
+    actionLabel: 'RETRY',
+
+    onAction: async () => {
+        // await uploadFile();
+    },
+});
   if (data.role === 'student') {
     navigation.navigate('Student-Dashboard');
   } else {
