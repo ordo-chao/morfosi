@@ -14,14 +14,16 @@ import { usePostHog } from 'posthog-react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../theme/themeContext.jsx';
+import { useAlert } from '../../components/alerts/index.jsx';
 
-import { passwordloginController , googleLoginController } from './controller.js';
+import { passwordloginController , googleLoginController , microsoftLoginController } from './controller.js';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordHidden, setIsPasswordHidden] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const { showAlert, confirm } = useAlert();
 
   const posthog = usePostHog();
   const { colors } = useTheme();
@@ -38,14 +40,17 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await passwordloginController(email, password, navigation);
+      await passwordloginController(email, password, navigation , showAlert , posthog);
 
     } catch (error) {
 
-      Alert.alert(
-        'Login Failed',
-        error.message || 'Something went wrong. Please try again.'
-      );
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
+
     } finally {
       setIsLoading(false);
     }
@@ -62,13 +67,41 @@ export default function Login({ navigation }) {
 
     try {
       // Authenticate through controller
-      await googleLoginController(navigation)
+      await googleLoginController(navigation , posthog)
 
     } catch (error) {
-      Alert.alert(
-        'Login Failed',
-        error.message || 'Something went wrong. Please try again.'
-      );
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+    const handleLoginWithMicrosoft = async () => {
+    posthog.capture('button_pressed', {
+      button_name: 'signin with microsoft',
+    });
+
+    if (isLoading) return;
+
+    setIsLoading(true);
+
+    try {
+      // Authenticate through controller
+      await microsoftLoginController(navigation , posthog)
+
+    } catch (error) {
+      showAlert({
+    type: 'error',
+    variant: 'popup',
+    title: 'Login Failed',
+    message: error.message || 'Something went wrong. Please try again.',
+})
     } finally {
       setIsLoading(false);
     }
@@ -207,18 +240,18 @@ export default function Login({ navigation }) {
 
               <TouchableOpacity
                 style={styles.continue}
-                onPress={() => navigation.navigate('Dashboard')}
+                onPress={handleLoginWithMicrosoft}
                 disabled={isLoading}
               >
-                <FontAwesome
-                  name="apple"
+                <Ionicons
+                  name="logo-microsoft"
                   size={16}
                   color={colors.fg}
                   style={styles.socialIcon}
                 />
 
                 <Text style={styles.continueText}>
-                  CONTINUE WITH APPLE
+                  CONTINUE WITH MICROSOFT
                 </Text>
               </TouchableOpacity>
             </View>

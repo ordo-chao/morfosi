@@ -33,7 +33,7 @@ const STUDENT_NO_NAV_ROUTES = [
   'Student-Ai-Tutor', 'Student-Past-Papers', 'Student-Past-Papers-Detail',
   'Student-Past-Papers-Attempt', 'Student-Past-Papers-Review', 'Student-Revision-Progress',
   'Student-Revision', 'Student-Campus', 'Team-Detail', 'Fixtures', 'Teacher-Tasks-Edit' , 
-  'Teacher-Tasks-Create' ,'Teacher-Task-Detail' , 'Teacher-Notifications'
+  'Teacher-Tasks-Create' ,'Teacher-Task-Detail' , 'Teacher-Notifications' , 'Accounts'
 ];
 
 const STUDENT_NO_HEADER_ROUTES = [
@@ -71,7 +71,7 @@ const TEACHER_NO_NAV_ROUTES = [
    'Teacher-Responsibilities', 'Teacher-Attendance-Mark', 'Teacher-Class-Detail',
    'Teacher-Grades-Report', 'Teacher-Department-Teachers', 'Teacher-Department-Schemes',
    'Teacher-Department-Performance', 'Teacher-Dorm-RollCall', 'Teacher-Dorm-Inspection',
-   'Teacher-Finances', 'Teacher-Extended-Timetable',
+   'Teacher-Finances', 'Teacher-Extended-Timetable', 'Accounts',
 
   // Clubs (every child screen too)
   'Teacher-Clubs',
