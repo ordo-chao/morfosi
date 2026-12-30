@@ -14,7 +14,7 @@ export default function NetworkStatus() {
   return (
     <View style={styles.container}>
       <Text style={styles.text}>
-        No internet connection. Some features may be unavailable.
+        No internet connection.
       </Text>
     </View>
   );
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#DC2626',
     padding: 10,
     alignItems: 'center',
-    marginTop: 20
+    marginTop: 30
   },
   text: {
     color: '#FFFFFF',

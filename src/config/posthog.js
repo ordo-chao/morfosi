@@ -11,13 +11,16 @@ export const posthog = new PostHog(
     
 
     // Screen tracking is handled manually in Navigator
-    captureScreens: false,
+    captureScreens: true,
 
     // Session Replay configuration
     sessionReplayConfig: {
       maskAllTextInputs: true,
       maskAllImages: true,
 
+      screenshotScale: 0.5,
+      screenshotColorMode: "RGB_565",
+      screenshotCompressionQuality: 30,
       captureTouches: true,
       captureLog: true,
       captureNetworkTelemetry: true,

@@ -12,6 +12,7 @@ import {
 // Logs in the user 
 export const passwordloginController = async (email, password, navigation, showAlert , posthog) => {
 
+
   if (!email.trim()) {
     throw new Error('Email are required.');
   }else if(!password){
@@ -73,7 +74,8 @@ export const passwordloginController = async (email, password, navigation, showA
     },
   });
 
-  posthog.identify(data.id, { email: data.email })
+  posthog.identify(data.id, { email: data.email , name: `${data.first_name} ${data.last_name}` })
+  
   if (data.role === 'student') {
     navigation.navigate('Student-Dashboard');
   } else {
@@ -198,7 +200,7 @@ const completeSocialLogin = async (    userCredential,
         },
     });
 
-      posthog.identify(data.id, { email: data.email })
+      posthog.identify(data.id, { email: data.email , name: `${data.first_name} ${data.last_name}` })
 
     if (data.role === 'student') {
         navigation.navigate('Student-Dashboard');
