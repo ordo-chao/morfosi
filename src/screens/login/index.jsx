@@ -15,7 +15,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../theme/themeContext.jsx';
 
-import { passwordloginController , googleLoginController } from './controller.js';
+import { passwordloginController , googleLoginController , microsoftLoginController } from './controller.js';
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
@@ -63,6 +63,30 @@ export default function Login({ navigation }) {
     try {
       // Authenticate through controller
       await googleLoginController(navigation)
+
+    } catch (error) {
+      Alert.alert(
+        'Login Failed',
+        error.message || 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+    const handleLoginWithMicrosoft = async () => {
+    posthog.capture('button_pressed', {
+      button_name: 'signin with microsoft',
+    });
+
+    if (isLoading) return;
+
+    setIsLoading(true);
+
+    try {
+      // Authenticate through controller
+      await microsoftLoginController(navigation)
 
     } catch (error) {
       Alert.alert(
@@ -207,18 +231,18 @@ export default function Login({ navigation }) {
 
               <TouchableOpacity
                 style={styles.continue}
-                onPress={() => navigation.navigate('Dashboard')}
+                onPress={handleLoginWithMicrosoft}
                 disabled={isLoading}
               >
-                <FontAwesome
-                  name="apple"
+                <Ionicons
+                  name="logo-microsoft"
                   size={16}
                   color={colors.fg}
                   style={styles.socialIcon}
                 />
 
                 <Text style={styles.continueText}>
-                  CONTINUE WITH APPLE
+                  CONTINUE WITH MICROSOFT
                 </Text>
               </TouchableOpacity>
             </View>

@@ -4,6 +4,10 @@ import { Keychain } from '../../storage';
 import { database } from '../../database';
 import { displayLocalNotification } from '../../notifications';
 import { signInWithGoogle } from '../../services/googleAuth.service.js'
+import {
+    signInWithMicrosoft,
+    connectMicrosoftAccount,
+} from '../../services/microsoftAuth.service.js';
 // Logs in the user 
 export const passwordloginController = async (email, password, navigation) => {
 
@@ -74,67 +78,117 @@ export const passwordloginController = async (email, password, navigation) => {
 
 };
 
+// Google Login
 export const googleLoginController = async (navigation) => {
-  try {
-    const userCredential = await signInWithGoogle();
+    try {
+        const userCredential = await signInWithGoogle();
 
-    // User cancelled Google Sign-In
+        if (!userCredential) {
+            return;
+        }
+
+        await completeSocialLogin(
+            userCredential,
+            navigation,
+            '/auth/google'
+        );
+
+    } catch (error) {
+        console.error('Google Login Error:', error);
+        throw error;
+    }
+};
+
+
+// Microsoft Login
+export const microsoftLoginController = async (navigation) => {
+    try {
+        const userCredential = await signInWithMicrosoft();
+
+        if (!userCredential) {
+            return;
+        }
+
+        await completeSocialLogin(
+            userCredential,
+            navigation,
+            '/auth/microsoft'
+        );
+
+    } catch (error) {
+
+        if (
+            error.code ===
+            'auth/account-exists-with-different-credential'
+        ) {
+            throw new Error(
+                'An account with this email already exists. ' +
+                'Please sign in using Google first, then connect Microsoft ' +
+                'from your Account Settings.'
+            );
+        }
+
+        console.error('Microsoft Login Error:', error);
+        throw error;
+    }
+};
+
+// Handles successful social authentication.
+const completeSocialLogin = async (    userCredential,
+    navigation,
+    endpoint) => {
+
     if (!userCredential) {
-      return;
+        return;
     }
 
     const firebaseToken = await userCredential.user.getIdToken();
 
     const response = await fetch(
-      `${Config.API_URL}/auth/google`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${firebaseToken}`,
-        },
-      }
+        `${Config.API_URL}${endpoint}`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${firebaseToken}`,
+            },
+        }
     );
 
-
-    let data
+    let data;
 
     try {
-      data = await response.json();
+        data = await response.json();
     } catch {
-      throw new Error('Invalid response received from the server.');
+        throw new Error('Invalid response received from the server.');
     }
 
-    // Handle unsuccessful requests
     if (!response.ok) {
-      throw new Error(
-        data.message || 'Login failed. Please try again.'
-      );
+        throw new Error(
+            data.message || 'Authentication failed.'
+        );
     }
 
     await save_user_data(data);
     await save_access_key(data);
 
     await displayLocalNotification({
-      title: 'Login Successful',
-      body: `Welcome back, ${data.first_name} ${data.last_name}`,
-      channelId: 'general',
-      data: {
-        type: 'login_success',
-        userId: data.id,
-      },
+        title: 'Login Successful',
+        body: `Welcome back, ${data.first_name} ${data.last_name}`,
+        channelId: 'general',
+        data: {
+            type: 'login_success',
+            userId: data.id,
+        },
     });
 
     if (data.role === 'student') {
-      navigation.navigate('Student-Dashboard');
-    } else {
-      navigation.navigate('Teacher-Dashboard');
+        navigation.navigate('Student-Dashboard');
+    } else if (data.role === 'teacher') {
+        navigation.navigate('Teacher-Dashboard');
+    } else if (data.role === 'admin') {
+        navigation.navigate('Student-Dashboard');
     }
-
-  } catch (error) {
-    console.error('Google Login Error:', error);
-    throw error;
-  }
 };
 
 // Saves the data to the backend
@@ -166,7 +220,7 @@ export const save_access_key = async (data) => {
   try {
     const saved = await Keychain.saveCredentials(
       data.id,
-      data.token
+      data.access_token
     );
 
     if (!saved) {
@@ -176,4 +230,40 @@ export const save_access_key = async (data) => {
     console.error('Credential storage failed:', error);
     throw error;
   }
+};
+
+
+export const connectMicrosoftController = async () => {
+    try {
+        const result = await connectMicrosoftAccount();
+
+        const linkedProviders = result.user.providerData.map(
+            provider => provider.providerId
+        );
+
+        console.log('Connected providers:', linkedProviders);
+
+        await displayLocalNotification({
+            title: 'Account Connected',
+            body: 'Your Microsoft account has been connected successfully.',
+            channelId: 'general',
+            data: {
+                type: 'account_linked',
+                provider: 'microsoft.com',
+            },
+        });
+
+        return result;
+
+    } catch (error) {
+        console.error('Microsoft Connection Error:', error);
+
+        if (error.code === 'auth/credential-already-in-use') {
+            throw new Error(
+                'This Microsoft account is already connected to another account.'
+            );
+        }
+
+        throw error;
+    }
 };
