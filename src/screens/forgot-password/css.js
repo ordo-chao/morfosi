@@ -177,4 +177,59 @@ export const makeStyles = (c) => StyleSheet.create({
     borderColor: c.accent,
     color: c.fg,
   },
+
+  /* ===== OTP GRID ===== */
+otpGridContainer: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  alignSelf: 'center',
+  width: '100%',
+  maxWidth: 340,
+  marginBottom: 32,
+  gap: 8,
+},
+
+otpInputBox: {
+  flex: 1,
+  maxWidth: 48,
+  aspectRatio: 1,
+  borderWidth: 1,
+  borderColor: c.border,
+  backgroundColor: c.surface,
+  fontSize: 22,
+  fontWeight: 'bold',
+  color: c.fg,
+  fontFamily: 'monospace',
+  textAlign: 'center',
+  padding: 0,
+},
+
+otpInputBoxFilled: {
+  borderColor: c.accent,
+  color: c.fg,
+},
+
+/* ===== PASSWORD GENERATOR ===== */
+generatePasswordButton: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  paddingVertical: 8,
+  paddingHorizontal: 12,
+  marginTop: -12,
+  marginBottom: 20,
+  borderWidth: 1,
+  borderColor: c.accent,
+  backgroundColor: c.surface,
+},
+
+generatePasswordText: {
+  color: c.accent,
+  fontSize: 11,
+  fontWeight: 'bold',
+  letterSpacing: 0.5,
+  marginLeft: 7,
+  fontFamily: 'monospace',
+},
 });
