@@ -1,12 +1,28 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
+
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
+
 import { makeStyles } from './css.js';
 
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { useTheme } from '../../theme/themeContext.jsx';
+import { useAlert } from '../../components/alerts/index.jsx';
 
-export default function ChangePassword({ navigation }) {
+import { usePasswordResetController } from './controller.js';
+
+
+export default function ChangePassword({ route, navigation }) {
+
+  const { resetToken } = route.params || {};
+
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -16,93 +32,233 @@ export default function ChangePassword({ navigation }) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
+  const { showAlert } = useAlert();
+
+  const {
+    updatePassword,
+    isUpdatingPassword,
+  } = usePasswordResetController(navigation);
+
+
+  // ======================================
+  // Update Password
+  // ======================================
+
+  const handleUpdatePassword = async () => {
+
+    try {
+
+      await updatePassword({
+        token: resetToken,
+        password,
+        confirmPassword,
+      });
+
+    } catch (error) {
+
+      showAlert({
+        type: 'error',
+        variant: 'popup',
+        title: 'Password Update Failed',
+        message: error.message || 'Unable to update password.',
+      });
+
+    }
+
+  };
+
+
   return (
+
     <View style={styles.container}>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+
         <View style={styles.inner}>
 
-
-          <Text style={styles.labelBar}>[ AUTH / NEW PASSWORD ]</Text>
-
-          <Text style={styles.title}>NEW{'\n'}PASSWORD</Text>
-          <Text style={styles.subtitle}>
-            Choose a password that meets the requirements below. You will be
-            signed in automatically once it is saved.
+          <Text style={styles.labelBar}>
+            [ AUTH / NEW PASSWORD ]
           </Text>
+
+          <Text style={styles.title}>
+            NEW{'\n'}PASSWORD
+          </Text>
+
+          <Text style={styles.subtitle}>
+            Choose a password that meets the requirements below.
+            You will be redirected to sign in once it is saved.
+          </Text>
+
 
           <View style={styles.inputContainer}>
 
-            <Text style={styles.label}>// PASSWORD</Text>
+
+            {/* PASSWORD */}
+
+            <Text style={styles.label}>
+                            // PASSWORD
+            </Text>
+
             <View style={styles.passwordWrapper}>
+
               <TextInput
                 style={styles.passwordInput}
-                placeholder="••••••••"
+                placeholder="Create a password"
                 placeholderTextColor={colors.placeholder}
-                passwordRules="minlength: 8; required: lower; required: upper; required: digit; required: special;"
                 textContentType="newPassword"
+                autoComplete="new-password"
+                importantForAutofill="yes"
                 autoCapitalize="none"
+                autoCorrect={false}
                 secureTextEntry={isPasswordHidden}
                 value={password}
                 onChangeText={setPassword}
+                editable={!isUpdatingPassword}
               />
+
               <TouchableOpacity
                 style={styles.eyeIconContainer}
-                onPress={() => setIsPasswordHidden(!isPasswordHidden)}
-                accessibilityLabel={isPasswordHidden ? 'Show password' : 'Hide password'}
+                onPress={() =>
+                  setIsPasswordHidden(previous => !previous)
+                }
+                disabled={isUpdatingPassword}
+                accessibilityLabel={
+                  isPasswordHidden
+                    ? 'Show password'
+                    : 'Hide password'
+                }
               >
+
                 <Ionicons
-                  name={isPasswordHidden ? 'eye-off-outline' : 'eye-outline'}
+                  name={
+                    isPasswordHidden
+                      ? 'eye-off-outline'
+                      : 'eye-outline'
+                  }
                   size={18}
                   color={colors.fgMuted}
                 />
+
               </TouchableOpacity>
+
             </View>
+
 
             <Text style={styles.hint}>
               Min 8 chars · upper + lower · digit · special
             </Text>
 
-            <Text style={styles.label}>// CONFIRM PASSWORD</Text>
+
+            {/* CONFIRM PASSWORD */}
+
+            <Text style={styles.label}>
+                            // CONFIRM PASSWORD
+            </Text>
+
             <View style={styles.passwordWrapper}>
+
               <TextInput
                 style={styles.passwordInput}
-                placeholder="••••••••"
+                placeholder="Confirm password"
                 placeholderTextColor={colors.placeholder}
-                passwordRules="minlength: 8; required: lower; required: upper; required: digit; required: special;"
                 textContentType="newPassword"
+                autoComplete="new-password"
+                importantForAutofill="yes"
                 autoCapitalize="none"
+                autoCorrect={false}
                 secureTextEntry={isConfirmPasswordHidden}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
+                editable={!isUpdatingPassword}
               />
+
               <TouchableOpacity
                 style={styles.eyeIconContainer}
-                onPress={() => setIsConfirmPasswordHidden(!isConfirmPasswordHidden)}
-                accessibilityLabel={isConfirmPasswordHidden ? 'Show password' : 'Hide password'}
+                onPress={() =>
+                  setIsConfirmPasswordHidden(previous => !previous)
+                }
+                disabled={isUpdatingPassword}
+                accessibilityLabel={
+                  isConfirmPasswordHidden
+                    ? 'Show password'
+                    : 'Hide password'
+                }
               >
+
                 <Ionicons
-                  name={isConfirmPasswordHidden ? 'eye-off-outline' : 'eye-outline'}
+                  name={
+                    isConfirmPasswordHidden
+                      ? 'eye-off-outline'
+                      : 'eye-outline'
+                  }
                   size={18}
                   color={colors.fgMuted}
                 />
+
               </TouchableOpacity>
+
             </View>
 
           </View>
 
+
+          {/* SAVE PASSWORD */}
+
           <TouchableOpacity
-            style={styles.button}
-            onPress={() => navigation.navigate('Login')}
+            style={[
+              styles.button,
+              isUpdatingPassword && { opacity: 0.7 },
+            ]}
+            onPress={handleUpdatePassword}
+            disabled={isUpdatingPassword}
           >
-            <Text style={styles.buttonText}>SAVE & SIGN IN →</Text>
+
+            {isUpdatingPassword ? (
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+
+                <ActivityIndicator
+                  size="small"
+                  color="#FFFFFF"
+                />
+
+                <Text
+                  style={[
+                    styles.buttonText,
+                    { marginLeft: 10 },
+                  ]}
+                >
+                  UPDATING PASSWORD...
+                </Text>
+
+              </View>
+
+            ) : (
+
+              <Text style={styles.buttonText}>
+                SAVE & SIGN IN →
+              </Text>
+
+            )}
+
           </TouchableOpacity>
 
         </View>
+
       </ScrollView>
+
     </View>
+
   );
+
 }
